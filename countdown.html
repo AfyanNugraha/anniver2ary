@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Countdown Anniversary — Menghitung Hari Menuju Kita</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Caveat:wght@600;700&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.75rem; }
+
+      :root {
+        --bg: #fdf6f3;
+        --bg-soft: #f9ebe6;
+        --surface: #ffffff;
+        --surface-2: #fffaf7;
+        --ink: #3b2226;
+        --ink-soft: #7a5a5e;
+        --ink-faint: #a98a8d;
+        --rose: #b23a57;
+        --rose-deep: #8e2a44;
+        --rose-soft: #f6d9de;
+        --rose-tint: #fbeef0;
+        --gold: #b98a2f;
+        --gold-deep: #96690f;
+        --gold-soft: #f3e6c8;
+        --gold-tint: #fdf6e0;
+        --line: #ecd9d4;
+        --good: #2e7d4f;
+        --good-tint: #e9f5ee;
+        --bad: #b3261e;
+        --bad-tint: #fdecea;
+        --shadow: 0 18px 40px rgba(142, 42, 68, .12);
+        --shadow-sm: 0 8px 22px rgba(142, 42, 68, .10);
+        --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #1d1215;
+          --bg-soft: #25171b;
+          --surface: #2b1a1f;
+          --surface-2: #311e24;
+          --ink: #f7e9e7;
+          --ink-soft: #d3aeb2;
+          --ink-faint: #a37e84;
+          --rose: #e88aa0;
+          --rose-deep: #f0a3b5;
+          --rose-soft: #4a2731;
+          --rose-tint: #382027;
+          --gold: #e3bc6b;
+          --gold-deep: #e3bc6b;
+          --gold-soft: #3d3220;
+          --gold-tint: #2e2716;
+          --line: #463036;
+          --good: #7fc79b;
+          --good-tint: #1e3328;
+          --bad: #f19a94;
+          --bad-tint: #3a2020;
+          --shadow: 0 18px 40px rgba(0,0,0,.35);
+          --shadow-sm: 0 8px 22px rgba(0,0,0,.3);
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+        line-height: 1.6;
+        overflow-x: hidden;
+        transition: opacity 0.8s ease-in-out;
+      }
+      body.fade-out { opacity: 0; }
+      main, footer { position: relative; z-index: 1; }
+      .wrap { max-width: 880px; margin: 0 auto; padding: 0 20px; }
+
+      /* floating hearts background */
+      #hearts-bg { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+      .bg-heart { position: absolute; color: var(--rose); opacity: .07; animation: drift linear infinite; }
+      @keyframes drift {
+        0% { transform: translateY(105vh) rotate(-8deg); }
+        100% { transform: translateY(-10vh) rotate(10deg); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .bg-heart { animation: none; display: none; }
+        html { scroll-behavior: auto; }
+      }
+
+      /* ---------- hero ---------- */
+      .hero { padding: 54px 0 8px; text-align: center; }
+      .hero-pill {
+        display: inline-flex; align-items: center; gap: 9px;
+        font-size: .8rem; font-weight: 700; letter-spacing: .13em; text-transform: uppercase;
+        color: var(--rose); background: var(--rose-tint);
+        border: 1px solid var(--rose-soft); border-radius: 999px; padding: 8px 18px;
+      }
+      .hero h1 {
+        font-family: "Playfair Display", Georgia, serif;
+        font-size: clamp(2.4rem, 7.5vw, 4rem);
+        line-height: 1.08; font-weight: 700; margin: 22px 0 8px; letter-spacing: -.01em;
+      }
+      .hero h1 em { font-style: italic; color: var(--rose); }
+      .hero-for {
+        font-family: "Caveat", cursive; font-size: clamp(1.6rem, 5vw, 2.2rem);
+        color: var(--ink-soft); margin: 0 0 12px;
+      }
+      .hero-for strong { color: var(--rose); font-weight: 700; }
+      .hero-sub { max-width: 540px; margin: 0 auto; color: var(--ink-soft); font-size: 1rem; }
+
+      /* ---------- countdown ---------- */
+      .countdown { padding: 34px 0 6px; }
+      .cd-grid {
+        display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+        max-width: 680px; margin: 0 auto;
+      }
+      .cd-cell {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 20px;
+        padding: 22px 6px 16px; text-align: center; box-shadow: var(--shadow-sm);
+      }
+      .cd-num {
+        font-family: "Playfair Display", serif; font-size: clamp(2.1rem, 7vw, 3.1rem);
+        font-weight: 700; color: var(--rose); line-height: 1; font-variant-numeric: tabular-nums;
+      }
+      .cd-num.tick { animation: tickPop .3s ease; }
+      @keyframes tickPop { 0% { transform: scale(1.06); } 100% { transform: scale(1); } }
+      .cd-lbl {
+        font-size: .74rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+        color: var(--ink-soft); margin-top: 8px;
+      }
+      .cd-target {
+        text-align: center; color: var(--ink-soft); font-size: .94rem; margin: 18px auto 0;
+      }
+      .cd-target strong { color: var(--ink); }
+      .cd-done {
+        display: none; max-width: 680px; margin: 16px auto 0; text-align: center;
+        background: var(--gold-tint); border: 1px solid var(--gold-soft); border-radius: 16px;
+        padding: 14px 20px; color: var(--ink); font-size: .95rem;
+      }
+      .cd-done.show { display: block; }
+      .cd-done strong { color: var(--gold-deep); }
+
+      .locked-note {
+        text-align: center; color: var(--ink-soft); font-size: .95rem;
+        margin: 22px auto 0; max-width: 460px;
+      }
+      .locked-note .ln-heart { color: var(--rose); vertical-align: -2px; margin-right: 6px; }
+      .locked-note strong { color: var(--ink); }
+      body.countdown-only .hero { padding-top: 84px; }
+      body.countdown-only .countdown { padding-bottom: 30px; }
+      body.countdown-only footer { padding-top: 64px; }
+
+      footer { text-align: center; padding: 40px 20px 46px; color: var(--ink-faint); font-size: .85rem; }
+      footer .f-names { font-family: "Caveat", cursive; font-size: 1.35rem; color: var(--ink-soft); margin-bottom: 2px; }
+
+      @media (prefers-reduced-motion: reduce) {
+        .cd-num.tick, .tile-plain.cracked, .cracked-banner.show, .success-panel.show { animation: none; }
+        .shake { animation: none; }
+      }
+      @media (max-width: 640px) {
+        .cd-grid { grid-template-columns: repeat(2, 1fr); }
+        .gate-card { padding: 30px 20px 26px; }
+        .decoder { padding: 18px 12px 16px; }
+        .cipher-row { gap: 5px; }
+        .tile { width: 38px; height: 50px; border-radius: 10px; }
+        .tile .t-letter { font-size: 1.18rem; }
+        .pass-form { flex-direction: column; }
+        .unlock-btn { justify-content: center; width: 100%; padding: 14px 24px; }
+        .step-head .step-sub { display: none; }
+        .hero { padding-top: 40px; }
+        body.countdown-only .hero { padding-top: 56px; }
+      }
+    </style>
+  </head>
+  <body class="countdown-only">
+    <div id="hearts-bg" aria-hidden="true"></div>
+
+    <main class="wrap">
+      <!-- HERO -->
+      <header class="hero">
+        <span class="hero-pill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          2nd Anniversary
+        </span>
+        <h1>Menghitung Hari<br />Menuju <em>Kita</em></h1>
+        <p class="hero-for">sebuah halaman kecil, khusus untuk <strong>Ziya</strong> ♡</p>
+        <p class="hero-sub" id="heroSub">Dua tahun, dua kota, satu rasa yang sama. Hitung mundur ini menuju hari kita — dan ada sesuatu yang menunggumu tepat di hari itu.</p>
+      </header>
+
+      <!-- COUNTDOWN -->
+      <section class="countdown" aria-labelledby="cd-title">
+        <h2 id="cd-title" class="row-label" style="font-size:.78rem; margin-bottom:14px;">Hitung Mundur ke Hari Kita</h2>
+        <div class="cd-grid" role="timer" aria-label="Hitung mundur menuju 21 Desember 2026">
+          <div class="cd-cell"><div class="cd-num" id="cdDays">–</div><div class="cd-lbl">Hari</div></div>
+          <div class="cd-cell"><div class="cd-num" id="cdHours">–</div><div class="cd-lbl">Jam</div></div>
+          <div class="cd-cell"><div class="cd-num" id="cdMins">–</div><div class="cd-lbl">Menit</div></div>
+          <div class="cd-cell"><div class="cd-num" id="cdSecs">–</div><div class="cd-lbl">Detik</div></div>
+        </div>
+        <p class="cd-target">Menuju <strong>Senin, 21 Desember 2026</strong> — tepat dua tahun sejak 21 Desember 2024, hari kita jadian.</p>
+        <div class="cd-done" id="cdDone"><strong>Harinya sudah tiba!</strong> Selamat 2 tahun untuk kita, sayang.</div>
+        <p class="locked-note" id="lockedNote"><svg class="ln-heart" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>Sesuatu akan terbuka untukmu tepat pada <strong>21 Desember 2026</strong>. Sabar ya, sayang.</p>
+      </section>
+
+      
+    </main>
+
+    <footer>
+      <div class="f-names">21 Desember 2024 — dan seterusnya ♡</div>
+      <div>Dibuat dengan rindu, dari kota yang berbeda.</div>
+    </footer>
+
+    <script>
+      (function () {
+        var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var HEART = "M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z";
+
+        /* ---------- floating background hearts ---------- */
+        var bg = document.getElementById("hearts-bg");
+        if (!reduceMotion && bg) {
+          for (var i = 0; i < 9; i++) {
+            var s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+            s.setAttribute("viewBox", "0 0 24 24");
+            s.setAttribute("class", "bg-heart");
+            var size = 15 + Math.random() * 24;
+            s.style.width = size + "px";
+            s.style.left = (Math.random() * 96) + "vw";
+            s.style.animationDuration = (17 + Math.random() * 18) + "s";
+            s.style.animationDelay = (-Math.random() * 24) + "s";
+            var p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+            p.setAttribute("d", HEART);
+            p.setAttribute("fill", "currentColor");
+            s.appendChild(p);
+            bg.appendChild(s);
+          }
+        }
+
+        /* ---------- countdown to Mon 21 Dec 2026 00:00 WIB (UTC+7) ---------- */
+        var target = new Date("2026-12-21T00:00:00+07:00").getTime();
+        var elDays = document.getElementById("cdDays");
+        var elHours = document.getElementById("cdHours");
+        var elMins = document.getElementById("cdMins");
+        var elSecs = document.getElementById("cdSecs");
+        var elDone = document.getElementById("cdDone");
+        var lastSec = null;
+
+        function pad(n) { return (n < 10 ? "0" : "") + n; }
+        function setNum(el, val) {
+          if (el.textContent !== val) el.textContent = val;
+        }
+        function updateCountdown() {
+          var diff = target - Date.now();
+          if (diff <= 0) {
+            setNum(elDays, "00"); setNum(elHours, "00"); setNum(elMins, "00"); setNum(elSecs, "00");
+            elDone.classList.add("show");
+            document.body.classList.add("fade-out");
+            setTimeout(function() {
+              window.location.href = "gerbang-rahasia.html";
+            }, 800);
+            return;
+          }
+          var d = Math.floor(diff / 86400000);
+          var h = Math.floor(diff % 86400000 / 3600000);
+          var m = Math.floor(diff % 3600000 / 60000);
+          var sec = Math.floor(diff % 60000 / 1000);
+          setNum(elDays, pad(d));
+          setNum(elHours, pad(h));
+          setNum(elMins, pad(m));
+          setNum(elSecs, pad(sec));
+          if (!reduceMotion && sec !== lastSec) {
+            lastSec = sec;
+            elSecs.classList.remove("tick");
+            void elSecs.offsetWidth;
+            elSecs.classList.add("tick");
+          }
+        }
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+      })();
+    </script>
+  </body>
+</html>
